@@ -38,7 +38,7 @@
                             srcLang: x.lang,
                             label: x.title,
                             src: entry.uri + '?get=subtitles&idx=' + i,
-                        })))
+                        }))).catch(() => [])
                 ]
                 embeddedReq.then(async embeddedOnes => {
                     const listOnes = await listReq
