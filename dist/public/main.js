@@ -36,7 +36,7 @@
                         .then(res => res.json())
                         .then(arr => arr.map((x,i) => ({
                             srcLang: x.lang,
-                            label: x.title,
+                            label: x.title || x.lang || `sub ${i + 1}`,
                             src: entry.uri + '?get=subtitles&idx=' + i,
                         }))).catch(() => [])
                 ]

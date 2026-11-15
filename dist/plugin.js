@@ -1,4 +1,4 @@
-exports.version = 1.35
+exports.version = 1.36
 exports.description = "load subtitles showing videos. The subtitles file is automatically loaded if it has the same name of the video file."
 exports.apiRequired = 12.91 // HFS.markVideoComponent
 exports.repo = "rejetto/hfs-subtitles"
@@ -6,6 +6,7 @@ exports.frontend_js = "main.js"
 exports.frontend_css = "style.css"
 exports.afterPlugin = 'unsupported-videos' // or we'll skip those extensions not supported directly by hfs
 exports.changelog = [
+    { "version": 1.36, "message": "Fix: blank subtitle buttons when embedded tracks have no title" },
     { "version": 1.35, "message": "Subtitle files still work when embedded subtitles cannot be loaded" },
     { "version": 1.34, "message": "Fix: subtitles not always working" },
     { "version": 1.33, "message": "Don't show +/- buttons if there are no subtitles" },
@@ -58,7 +59,7 @@ exports.init = api => {
                         fs.unlink(fn)
                     }
                 } catch (e) {
-                    api.log("Error loading subtitles", String(e))
+                    api.log("Error loading subtitles:", String(e))
                     ctx.status = 500
                     ctx.body = String(e)
                 }

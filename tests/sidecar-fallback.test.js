@@ -1,10 +1,25 @@
 const assert = require('node:assert/strict')
 const test = require('node:test')
 
-test('adds sidecar subtitles when embedded detection fails', async () => {
+for (const { name, embedded, expectedLabels } of [
+    { name: 'adds sidecar subtitles when embedded detection fails', expectedLabels: ['en'] },
+    {
+        name: 'uses embedded subtitle languages when titles are missing',
+        embedded: [{ lang: 'ita' }, { lang: 'eng' }],
+        expectedLabels: ['ita', 'eng', 'en'],
+    },
+    {
+        name: 'keeps embedded titles and numbers tracks with no metadata',
+        embedded: [{ title: 'Italian commentary', lang: 'ita' }, {}, { title: '', lang: '' }],
+        expectedLabels: ['Italian commentary', 'sub 2', 'sub 3', 'en'],
+    },
+]) test(name, async () => {
     let onFileShow
     let renderedSubs
-    global.fetch = async () => { throw new Error('FFmpeg unavailable') }
+    global.fetch = async () => {
+        if (!embedded) throw new Error('FFmpeg unavailable')
+        return { json: async () => embedded }
+    }
     global.HFS = {
         state: { list: [] },
         onEvent: (_, callback) => onFileShow = callback,
@@ -45,8 +60,12 @@ test('adds sidecar subtitles when embedded detection fails', async () => {
         params.Component({}, { current: null })
         await new Promise(setImmediate)
 
-        assert.equal(renderedSubs.length, 1)
-        assert.equal(renderedSubs[0].src, '/videos/movie.en.srt?get=vtt')
+        assert.deepEqual(renderedSubs.map(sub => sub.label), expectedLabels)
+        assert.equal(renderedSubs.at(-1).src, '/videos/movie.en.srt?get=vtt')
+        for (const [i, sub] of renderedSubs.slice(0, embedded?.length || 0).entries()) {
+            assert.equal(sub.srcLang, embedded[i].lang)
+            assert.equal(sub.src, '/videos/movie.mp4?get=subtitles&idx=' + i)
+        }
     }
     finally {
         delete global.HFS
